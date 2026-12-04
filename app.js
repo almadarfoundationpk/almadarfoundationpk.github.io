@@ -68,9 +68,60 @@
     toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
   };
 
-  const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[char]);
+  const readStoredJSON = (key, fallback) => {
+    try {
+      return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
+    } catch (error) {
+      console.error(`Could not read ${key} from browser storage.`, error);
+      return fallback;
+    }
+  };
+
+  const downloadBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const exportFilename = (item, index, directory) => {
+    const extension = item.name?.match(/\.[a-z0-9]{1,8}$/i)?.[0]?.toLowerCase()
+      || (item.type.startsWith("video/") ? ".mp4" : item.type.startsWith("audio/") ? ".mp3" : ".jpg");
+    const suffix = String(item.id).replace(/[^a-z0-9]/gi, "").slice(-8) || "memory";
+    const base = item.type.startsWith("audio/") ? "background-music" : `memory-${String(index + 1).padStart(2, "0")}`;
+    return `${directory}/${base}-${suffix}${extension}`;
+  };
+
+  const orderMedia = (items) => {
+    const order = readStoredJSON("little-place-media-order", []);
+    return [...items].sort((a, b) => {
+      const aIndex = order.indexOf(a.id);
+      const bIndex = order.indexOf(b.id);
+      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+      if (aIndex !== -1) return -1;
+      if (bIndex !== -1) return 1;
+      return a.addedAt - b.addedAt;
+    });
+  };
+
+  const persistMediaEdits = async (item) => {
+    await saveMedia(item);
+    await refreshMedia();
+    showToast("Media changes saved in this browser.");
+  };
+
+  const addMediaAction = (actions, label, onClick, ariaLabel = label) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-label", ariaLabel);
+    button.addEventListener("click", onClick);
+    actions.append(button);
+  };
 
   const makeMediaUrl = (item) => {
     if (item.src) return item.src;
@@ -303,53 +354,71 @@
       list.append(empty);
       return;
     }
-    media.forEach((item) => {
+    media.forEach((item, index) => {
       const row = document.createElement("div");
       row.className = "studio-media-row";
       const title = document.createElement("span");
       title.className = "studio-media-name";
-      title.textContent = item.caption || item.name;
+      title.textContent = `${item.caption || item.name}${item.isConfigured && !item.blob ? " · site file" : " · browser file"}`;
       const actions = document.createElement("span");
       actions.className = "studio-media-actions";
-      if (item.blob) {
-        const caption = document.createElement("button");
-        caption.type = "button";
-        caption.textContent = "Caption";
-        caption.setAttribute("aria-label", `Edit caption for ${item.name}`);
-        caption.addEventListener("click", async () => {
-          const value = window.prompt("Add a short caption (leave blank for none):", item.caption || "");
-          if (value === null) return;
-          item.caption = value.trim().slice(0, 240);
-          await saveMedia(item);
-          await refreshMedia();
-        });
-        actions.append(caption);
+      addMediaAction(actions, "Caption", async () => {
+        const value = window.prompt("Add a short caption (leave blank for none):", item.caption || "");
+        if (value === null) return;
+        item.caption = value.trim().slice(0, 240);
+        await persistMediaEdits(item);
+      }, `Edit caption for ${item.name}`);
+      if (item.type.startsWith("image/")) {
+        addMediaAction(actions, "Rotate", async () => {
+          item.rotation = (Number(item.rotation || 0) + 90) % 360;
+          await persistMediaEdits(item);
+        }, `Rotate ${item.name}`);
       }
-      if (item.type.startsWith("image/") && item.blob) {
-        const rotate = document.createElement("button");
-        rotate.type = "button";
-        rotate.textContent = "Rotate";
-        rotate.setAttribute("aria-label", `Rotate ${item.name}`);
-        rotate.addEventListener("click", async () => {
-          item.rotation = ((Number(item.rotation || 0) + 90) % 360);
-          await saveMedia(item);
-          await refreshMedia();
-          showToast("Orientation updated in this browser.");
-        });
-        actions.append(rotate);
+      if (index > 0) {
+        addMediaAction(actions, "↑", () => moveMedia(item.id, -1), `Move ${item.name} earlier`);
+      }
+      if (index < media.length - 1) {
+        addMediaAction(actions, "↓", () => moveMedia(item.id, 1), `Move ${item.name} later`);
       }
       if (item.blob) {
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "Remove";
-        remove.setAttribute("aria-label", `Remove ${item.name}`);
-        remove.addEventListener("click", async () => {
-          await deleteMedia(item.id);
-          await refreshMedia();
-          showToast("Removed from this browser preview.");
-        });
-        actions.append(remove);
+        addMediaAction(actions, "Download", () => {
+          const localIndex = media.filter((entry) => entry.blob).findIndex((entry) => entry.id === item.id);
+          downloadBlob(item.blob, exportFilename(item, localIndex, "assets/memories").split("/").pop());
+        }, `Download ${item.name}`);
       }
+      addMediaAction(actions, "Replace", () => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = item.type.startsWith("video/") ? "video/*" : "image/*";
+        input.addEventListener("change", async () => {
+          const replacement = input.files?.[0];
+          if (!replacement) return;
+          if ((item.type.startsWith("video/") && !replacement.type.startsWith("video/"))
+            || (item.type.startsWith("image/") && !replacement.type.startsWith("image/"))) {
+            showToast("Choose a file of the same media type.");
+            return;
+          }
+          item.name = replacement.name;
+          item.type = replacement.type;
+          item.blob = replacement;
+          item.src = undefined;
+          item.rotation = 0;
+          await persistMediaEdits(item);
+        });
+        input.click();
+      }, `Replace ${item.name}`);
+      addMediaAction(actions, "Remove", async () => {
+        if (item.isConfigured) {
+          const hidden = readStoredJSON("little-place-hidden-media", []);
+          if (!hidden.includes(item.id)) hidden.push(item.id);
+          localStorage.setItem("little-place-hidden-media", JSON.stringify(hidden));
+        }
+        await deleteMedia(item.id);
+        const remaining = media.filter((entry) => entry.id !== item.id);
+        localStorage.setItem("little-place-media-order", JSON.stringify(remaining.map((entry) => entry.id)));
+        await refreshMedia();
+        showToast("Removed from this browser preview.");
+      }, `Remove ${item.name}`);
       row.append(title, actions);
       list.append(row);
     });
@@ -362,20 +431,52 @@
       const actions = document.createElement("span");
       actions.className = "studio-media-actions";
       if (musicItem.blob) {
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "Remove";
-        remove.setAttribute("aria-label", "Remove background music");
-        remove.addEventListener("click", async () => {
+        addMediaAction(actions, "Download", () => {
+          downloadBlob(musicItem.blob, exportFilename(musicItem, 0, "assets/music").split("/").pop());
+        }, `Download ${musicItem.name}`);
+        addMediaAction(actions, "Replace", () => {
+          musicInput.click();
+        }, "Replace background music");
+        addMediaAction(actions, "Remove", async () => {
           await deleteMedia(musicItem.id);
           await refreshMedia();
           showToast("Removed from this browser preview.");
-        });
-        actions.append(remove);
+        }, "Remove background music");
       }
       row.append(title, actions);
       list.append(row);
     }
+  };
+
+  const moveMedia = async (id, direction) => {
+    const next = [...media];
+    const index = next.findIndex((item) => item.id === id);
+    const swapIndex = index + direction;
+    if (index < 0 || swapIndex < 0 || swapIndex >= next.length) return;
+    [next[index], next[swapIndex]] = [next[swapIndex], next[index]];
+    localStorage.setItem("little-place-media-order", JSON.stringify(next.map((item) => item.id)));
+    await refreshMedia();
+  };
+
+  const exportMediaManifest = () => {
+    const memories = media.map((item) => ({
+      src: item.blob ? exportFilename(item, media.filter((entry) => entry.blob).findIndex((entry) => entry.id === item.id), "assets/memories") : item.src,
+      type: item.type,
+      caption: item.caption || "",
+      ...(item.rotation ? { rotation: item.rotation } : {}),
+    }));
+    const content = window.STORY_CONTENT || {};
+    const dates = readStoredJSON("little-place-dates", {});
+    const manifest = {
+      relationshipAnniversary: dates.relationship || content.relationshipAnniversary || "",
+      friendshipAnniversary: dates.friendship || content.friendshipAnniversary || "",
+      memories,
+      music: musicItem
+        ? musicItem.blob ? exportFilename(musicItem, 0, "assets/music") : musicItem.src
+        : "",
+    };
+    downloadBlob(new Blob([`${JSON.stringify(manifest, null, 2)}\n`], { type: "application/json" }), "media-manifest.json");
+    showToast("Manifest downloaded. Download browser files separately before publishing.");
   };
 
   const renderFilm = () => {
@@ -427,6 +528,8 @@
       src: content.music,
     } : null);
     const savedMemories = savedItems.filter((item) => item.type.startsWith("image/") || item.type.startsWith("video/"));
+    const savedIds = new Set(savedMemories.map((item) => item.id));
+    const hiddenIds = new Set(readStoredJSON("little-place-hidden-media", []));
     const configuredMemories = (content.memories || []).map((item, index) => ({
       id: `configured-${index}`,
       name: item.src.split("/").pop(),
@@ -435,8 +538,9 @@
       caption: item.caption || "",
       rotation: item.rotation || 0,
       addedAt: item.addedAt || index,
-    }));
-    media = [...configuredMemories, ...savedMemories].sort((a, b) => a.addedAt - b.addedAt);
+      isConfigured: true,
+    })).filter((item) => !hiddenIds.has(item.id) && !savedIds.has(item.id));
+    media = orderMedia([...configuredMemories, ...savedMemories]);
     if (!media.length) {
       window.clearTimeout(movieTimer);
       movieTimer = undefined;
@@ -529,6 +633,28 @@
   });
   document.querySelectorAll("[data-close-studio]").forEach((button) => button.addEventListener("click", () => toggleStudio(false)));
 
+  const uploadZone = document.querySelector("#upload-drop");
+  uploadZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    uploadZone.classList.add("is-dragging");
+  });
+  uploadZone.addEventListener("dragleave", (event) => {
+    if (!uploadZone.contains(event.relatedTarget)) uploadZone.classList.remove("is-dragging");
+  });
+  uploadZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    uploadZone.classList.remove("is-dragging");
+    const files = Array.from(event.dataTransfer?.files || []).filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
+    if (!files.length) {
+      showToast("Drop image or video files here.");
+      return;
+    }
+    const transfer = new DataTransfer();
+    files.forEach((file) => transfer.items.add(file));
+    fileInput.files = transfer.files;
+    memoryForm.requestSubmit();
+  });
+
   memoryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const files = Array.from(fileInput.files || []);
@@ -539,7 +665,10 @@
     const caption = captionInput.value.trim();
     try {
       for (const [index, file] of files.entries()) {
-        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) continue;
+        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+          showToast(`Skipped unsupported file: ${file.name}`);
+          continue;
+        }
         await saveMedia({
           id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${index}`,
           name: file.name,
@@ -548,35 +677,6 @@
           rotation: 0,
           addedAt: Date.now() + index,
           blob: file,
-        });
-
-        document.querySelector("#save-music").addEventListener("click", async () => {
-          const file = musicInput.files?.[0];
-          if (!file) {
-            showToast("Choose an audio file first.");
-            return;
-          }
-          if (!file.type.startsWith("audio/")) {
-            showToast("Choose an audio file supported by your browser.");
-            return;
-          }
-          try {
-            const existing = (await getAllMedia()).find((item) => item.type.startsWith("audio/"));
-            if (existing) await deleteMedia(existing.id);
-            await saveMedia({
-              id: "preview-background-music",
-              name: file.name,
-              type: file.type,
-              blob: file,
-              addedAt: Date.now(),
-            });
-            musicInput.value = "";
-            await refreshMedia();
-            showToast("Music is ready. It will stay muted until you press play.");
-          } catch (error) {
-            console.error(error);
-            showToast("Could not save this audio file in your browser.");
-          }
         });
       }
       fileInput.value = "";
@@ -589,6 +689,38 @@
       showToast("Could not save these files. Try fewer or smaller files.");
     }
   });
+
+  const saveMusicFile = async () => {
+    const file = musicInput.files?.[0];
+    if (!file) {
+      showToast("Choose an audio file first.");
+      return;
+    }
+    if (!file.type.startsWith("audio/")) {
+      showToast("Choose an audio file supported by your browser.");
+      return;
+    }
+    try {
+      const existing = (await getAllMedia()).find((item) => item.type.startsWith("audio/"));
+      if (existing) await deleteMedia(existing.id);
+      await saveMedia({
+        id: "preview-background-music",
+        name: file.name,
+        type: file.type,
+        blob: file,
+        addedAt: Date.now(),
+      });
+      musicInput.value = "";
+      await refreshMedia();
+      showToast("Music is ready. It will stay muted until you press play.");
+    } catch (error) {
+      console.error(error);
+      showToast("Could not save this audio file in your browser.");
+    }
+  };
+  document.querySelector("#save-music").addEventListener("click", saveMusicFile);
+  musicInput.addEventListener("change", saveMusicFile);
+  document.querySelector("#export-media").addEventListener("click", exportMediaManifest);
 
   document.querySelector("#save-dates").addEventListener("click", () => {
     const dates = {

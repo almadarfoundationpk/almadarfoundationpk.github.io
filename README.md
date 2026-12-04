@@ -5,8 +5,8 @@ A lightweight, dependency-free GitHub Pages site made for Urooj. The current pub
 ## Personalize it
 
 1. Preview the site locally or open it at your configured Pages domain.
-2. Select **Studio** and add your own photos or videos. The Studio can rotate photos, add captions, and save anniversary dates for that browser preview.
-3. Studio uploads and dates are stored in that browser only. They are **not** uploaded to GitHub and will not appear to another visitor. To publish approved media, add the files to `assets/memories/` and list them in `assets/content.js`:
+2. Select **Studio** and add your own photos or videos (or drag them into the upload area). The media editor can rotate, caption, replace, reorder, download, or remove items, and save anniversary dates for that browser preview.
+3. Studio uploads and edits are stored in that browser only. They are **not** uploaded to GitHub and will not appear to another visitor. To publish approved media, download each browser-only item from the editor, click **Download publish manifest**, put downloaded photos/videos in `assets/memories/` and audio in `assets/music/`, then copy the manifest's `memories`, `music`, and confirmed date values into `assets/content.js`:
 
    ```js
    window.STORY_CONTENT = {
@@ -20,8 +20,8 @@ A lightweight, dependency-free GitHub Pages site made for Urooj. The current pub
    };
    ```
 
-4. Put an optional audio file in `assets/music/` and set `music` to its path. Playback starts muted and only plays after the visitor presses **Play music**.
-5. Commit and push your chosen files and `assets/content.js` to publish them.
+4. Playback starts muted and only plays after the visitor presses **Play music**.
+5. Commit and push your chosen files and updated `assets/content.js` to publish them. Studio intentionally has no GitHub credentials and cannot write directly to the repository.
 
 Dates in the example are placeholders, not actual dates. Replace them only after confirming the dates. The site does not add timestamps or date overlays to media, and it does not invent memories. Edit the personal prose, cards, promises, captions, and notes in `assets/content.js`; `index.html` holds the section structure and labels.
 

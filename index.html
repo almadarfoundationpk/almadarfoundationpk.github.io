@@ -187,10 +187,15 @@
           <div><p class="eyebrow">Just for your preview</p><h2 id="studio-title" tabindex="-1">Your little <em>studio.</em></h2></div>
           <button class="icon-button" type="button" data-close-studio aria-label="Close Studio">×</button>
         </div>
-        <p class="studio-intro">Add the real photos, videos and details you want. Nothing you add here is uploaded to GitHub; this preview saves them in this browser only.</p>
+        <p class="studio-intro">Upload, caption, rotate, reorder or replace your own media here. Changes stay in this browser. Download the publish manifest and each file when you're ready to add them to GitHub—this public site never stores a GitHub token.</p>
         <form id="memory-form" class="studio-form">
           <label for="memory-files">Choose photos or videos</label>
-          <input id="memory-files" type="file" accept="image/*,video/*" multiple>
+          <div class="upload-drop" id="upload-drop">
+            <span aria-hidden="true">＋</span>
+            <p>Drop photos or videos here</p>
+            <label for="memory-files">or choose files</label>
+            <input id="memory-files" type="file" accept="image/*,video/*" multiple>
+          </div>
           <label for="memory-caption">A caption or small memory <span>(optional)</span></label>
           <textarea id="memory-caption" rows="3" maxlength="240" placeholder="Use your own words. You can leave this blank."></textarea>
           <button class="solid-button" type="submit">Add to my preview</button>
@@ -212,8 +217,10 @@
         </div>
         <div class="studio-divider"></div>
         <div class="studio-media-list">
-          <div class="studio-media-heading"><h3>Your preview media</h3><span id="media-count">0 items</span></div>
+          <div class="studio-media-heading"><h3>Your media editor</h3><span id="media-count">0 items</span></div>
+          <p class="studio-list-help">Edit captions, rotate, replace, reorder or remove items. Use each item's Download button, then download the manifest for GitHub.</p>
           <div id="studio-media-items"><p class="studio-empty">Nothing added yet.</p></div>
+          <button class="outline-dark-button export-media-button" id="export-media" type="button">Download publish manifest</button>
         </div>
         <div class="studio-warning"><span aria-hidden="true">↗</span><p>Before publishing, add only photos Urooj is happy to share. A public GitHub Pages site can be seen by anyone with its address. Never include private chats or personal images without her consent.</p></div>
       </div>
