@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#211b18">
+    <meta name="description" content="A little place made with care, for Urooj.">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <title>A little place called us — for Urooj</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="assets/content.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-grain" aria-hidden="true"></div>
+    <div class="cursor-glow" aria-hidden="true"></div>
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+    <header class="site-header">
+      <a class="wordmark" href="#home" aria-label="A little place called us, home">A little place <span>called us</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#story">Our story</a>
+        <a href="#letter">The letter</a>
+        <a href="#movie">Our little movie</a>
+        <button class="studio-trigger" type="button" aria-controls="studio" aria-expanded="false">Studio <span aria-hidden="true">↗</span></button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="opening" id="home" aria-labelledby="opening-title">
+        <div class="opening-orbit orbit-one" aria-hidden="true"></div>
+        <div class="opening-orbit orbit-two" aria-hidden="true"></div>
+        <p class="eyebrow opening-kicker">A small corner of the world, just for you</p>
+        <h1 id="opening-title">For <em>Urooj.</em></h1>
+        <p class="opening-subtitle" id="opening-subtitle"></p>
+        <p class="opening-copy" id="opening-copy"></p>
+        <button class="envelope" id="open-letter" type="button" aria-label="Open Hasham's letter">
+          <span class="envelope-back"></span>
+          <span class="envelope-letter">
+            <span class="letter-mark">For Urooj</span>
+            <span class="letter-rule"></span>
+            <span class="letter-note">A note from<br>Hasham</span>
+          </span>
+          <span class="envelope-flap"></span>
+          <span class="envelope-front"></span>
+          <span class="envelope-seal" aria-hidden="true">H</span>
+        </button>
+        <button class="text-link opening-cta" id="open-letter-text" type="button">Open my letter <span aria-hidden="true">↓</span></button>
+        <div class="opening-foot"><span>Made with care</span><span class="foot-star">✳</span><span>Take your time</span></div>
+      </section>
+
+      <section class="intro section-wrap reveal" id="story">
+        <div class="section-index">A note before we begin <span>01 / 08</span></div>
+        <div class="intro-content">
+          <p class="eyebrow" id="intro-hello"></p>
+          <h2>This little place is<br><em>for us.</em></h2>
+          <div class="intro-copy" id="intro-copy"></div>
+          <a class="text-link" href="#memories">Come in, whenever you're ready <span aria-hidden="true">↓</span></a>
+        </div>
+        <span class="margin-note">a note from me, to you</span>
+      </section>
+
+      <section class="memories section-wrap" id="memories">
+        <div class="section-index">Chapter one <span>02 / 08</span></div>
+        <div class="section-heading reveal">
+          <p class="eyebrow">The little things count</p>
+          <h2>Before anything else,<br><em>remember us?</em></h2>
+          <p class="section-deck">The conversations, the waiting, the plans, the ordinary little moments that became ours. I haven't filled in memories that aren't mine to invent. Add the real ones in Studio.</p>
+        </div>
+        <div class="anniversary-row reveal" id="anniversaries" aria-live="polite"></div>
+        <div class="timeline" id="timeline" aria-live="polite">
+          <div class="timeline-empty">
+            <span class="empty-stamp" aria-hidden="true">✳</span>
+            <p>Your memories will go here.</p>
+            <span>Add the photos, screenshots and small details that are actually yours.</span>
+            <button class="text-link studio-open-inline" type="button">Add a memory <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <p class="quiet-note">No dates or captions will appear on your photos unless you add them yourself.</p>
+      </section>
+
+      <section class="apology section-wrap dark-section" id="apology">
+        <div class="section-index">Chapter two <span>03 / 08</span></div>
+        <div class="section-heading reveal">
+          <p class="eyebrow">Things I got wrong</p>
+          <h2>I know I haven't<br><em>always got it right.</em></h2>
+        </div>
+        <div class="apology-notes" id="apology-notes"></div>
+      </section>
+
+      <section class="appreciation section-wrap" id="appreciation">
+        <div class="section-index">Chapter three <span>04 / 08</span></div>
+        <div class="section-heading reveal">
+          <p class="eyebrow">Things I don't say enough</p>
+          <h2>Things I <em>appreciate</em><br>about you.</h2>
+          <p class="section-deck">A few things I mean, even when I don't say them at the right time.</p>
+        </div>
+        <div class="appreciation-grid" id="appreciation-grid"></div>
+      </section>
+
+      <section class="letter-section" id="letter">
+        <div class="letter-paper reveal">
+          <div class="section-index">Chapter four <span>05 / 08</span></div>
+          <p class="eyebrow">The letter I should've written earlier</p>
+          <h2 id="letter-greeting"></h2>
+          <div class="letter-body" id="personal-letter"></div>
+          <p class="signature"><span id="letter-signoff"></span><br><span id="letter-signature"></span></p>
+          <span class="paper-flower" aria-hidden="true">✳</span>
+        </div>
+      </section>
+
+      <section class="movie section-wrap dark-section" id="movie">
+        <div class="section-index">Chapter five <span>06 / 08</span></div>
+        <div class="section-heading reveal">
+          <p class="eyebrow">A little movie</p>
+          <h2>Our own little<br><em>collection.</em></h2>
+          <p class="section-deck">No stock photos, no made-up scenes. Just your real photos and videos, when you add them.</p>
+        </div>
+        <div class="cinema reveal">
+          <div class="film-frame" id="film-frame">
+            <div class="film-empty" id="film-empty">
+              <span class="film-cross" aria-hidden="true">✳</span>
+              <p>Your little movie will start here.</p>
+              <button class="outline-button studio-open-inline" type="button">Add photos or videos</button>
+            </div>
+            <div class="film-media" id="film-media" hidden></div>
+            <div class="film-caption" id="film-caption" hidden></div>
+            <div class="film-counter" id="film-counter" hidden></div>
+          </div>
+          <div class="film-controls">
+            <div class="film-progress" aria-label="Movie progress"><span id="film-progress"></span></div>
+            <div class="film-controls-row">
+              <button class="film-control" id="film-prev" type="button" aria-label="Previous memory" disabled>←</button>
+              <button class="film-play" id="film-play" type="button" disabled><span aria-hidden="true">▶</span> <span>Play the memories</span></button>
+              <button class="film-control" id="film-next" type="button" aria-label="Next memory" disabled>→</button>
+              <span class="film-hint">Your music stays off until you press play.</span>
+            </div>
+          </div>
+        </div>
+        <div class="music-player" id="music-player" hidden>
+          <span class="music-icon" aria-hidden="true">♫</span>
+          <span class="music-label">A song for the background</span>
+          <button id="music-toggle" type="button" aria-pressed="false">Play music</button>
+          <audio id="background-music" preload="none" muted></audio>
+        </div>
+      </section>
+
+      <section class="promises section-wrap" id="promises">
+        <div class="section-index">Chapter six <span>07 / 08</span></div>
+        <div class="section-heading reveal">
+          <p class="eyebrow">A little promise</p>
+          <h2>I don't want to<br>just <em>say sorry.</em></h2>
+        </div>
+        <div class="promise-list" id="promise-list"></div>
+      </section>
+
+      <section class="unsent section-wrap" id="unsent">
+        <div class="section-index">A few things in a box <span>08 / 08</span></div>
+        <div class="section-heading reveal">
+          <p class="eyebrow">The things I didn't say soon enough</p>
+          <h2>A box of <em>little notes.</em></h2>
+          <p class="section-deck">Open whichever one you like. You can change these notes in <code>assets/content.js</code>.</p>
+        </div>
+        <div class="note-box" id="unsent-box"></div>
+      </section>
+
+      <section class="finale" id="finale">
+        <div class="finale-stars" aria-hidden="true"></div>
+        <div class="finale-content reveal">
+          <p class="eyebrow">Whenever you're ready</p>
+          <h2>That's all I wanted<br>you to <em>know.</em></h2>
+          <div class="finale-letter" id="finale-letter"></div>
+          <p class="final-signoff"><span id="final-signoff"></span><br><span id="final-signature"></span></p>
+          <div class="final-rule"><span id="final-tagline"></span></div>
+          <p class="final-thanks"><span id="final-thanks"></span> <span aria-label="love">♥</span></p>
+        </div>
+        <a class="back-to-top" href="#home">Back to the beginning ↑</a>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>A little place called us</span><span>Made with care by Hasham</span></footer>
+
+    <aside class="studio" id="studio" aria-label="Personalize this website" aria-hidden="true">
+      <div class="studio-backdrop" data-close-studio></div>
+      <div class="studio-panel" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+        <div class="studio-head">
+          <div><p class="eyebrow">Just for your preview</p><h2 id="studio-title" tabindex="-1">Your little <em>studio.</em></h2></div>
+          <button class="icon-button" type="button" data-close-studio aria-label="Close Studio">×</button>
+        </div>
+        <p class="studio-intro">Add the real photos, videos and details you want. Nothing you add here is uploaded to GitHub; this preview saves them in this browser only.</p>
+        <form id="memory-form" class="studio-form">
+          <label for="memory-files">Choose photos or videos</label>
+          <input id="memory-files" type="file" accept="image/*,video/*" multiple>
+          <label for="memory-caption">A caption or small memory <span>(optional)</span></label>
+          <textarea id="memory-caption" rows="3" maxlength="240" placeholder="Use your own words. You can leave this blank."></textarea>
+          <button class="solid-button" type="submit">Add to my preview</button>
+        </form>
+        <div class="studio-music-form">
+          <label for="music-file">Optional background music</label>
+          <input id="music-file" type="file" accept="audio/*">
+          <button class="outline-dark-button" id="save-music" type="button">Use this music in my preview</button>
+        </div>
+        <div class="studio-divider"></div>
+        <div class="studio-anniversary">
+          <h3>Our dates, when you're ready</h3>
+          <p>These are left blank on purpose. Add only the dates you know are right.</p>
+          <label for="relationship-date">Relationship anniversary</label>
+          <input id="relationship-date" type="date">
+          <label for="friendship-date">Friendship anniversary</label>
+          <input id="friendship-date" type="date">
+          <button class="outline-dark-button" id="save-dates" type="button">Save dates in this browser</button>
+        </div>
+        <div class="studio-divider"></div>
+        <div class="studio-media-list">
+          <div class="studio-media-heading"><h3>Your preview media</h3><span id="media-count">0 items</span></div>
+          <div id="studio-media-items"><p class="studio-empty">Nothing added yet.</p></div>
+        </div>
+        <div class="studio-warning"><span aria-hidden="true">↗</span><p>Before publishing, add only photos Urooj is happy to share. A public GitHub Pages site can be seen by anyone with its address. Never include private chats or personal images without her consent.</p></div>
+      </div>
+    </aside>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Memory viewer" aria-hidden="true">
+      <button class="icon-button lightbox-close" type="button" aria-label="Close image viewer">×</button>
+      <button class="lightbox-arrow lightbox-prev" type="button" aria-label="Previous memory">←</button>
+      <figure><div id="lightbox-content"></div><figcaption id="lightbox-caption"></figcaption></figure>
+      <button class="lightbox-arrow lightbox-next" type="button" aria-label="Next memory">→</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
